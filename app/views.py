@@ -6,7 +6,7 @@ from .models import product
 from .serializers import ProuductSerializer
 from .filters import ProductFilter
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated,IsAdminUser
+from rest_framework.permissions import IsAuthenticated,IsAdminUser,AllowAny
 
 
 # Create your views here.
@@ -41,7 +41,8 @@ def new_product(request):
         serilizer.save(user=request.user)
         return Response(serilizer.data)
     else:
-        return Response(serilizer.errors)
+        return Response(serilizer.errors , 
+                        status=status.HTTP_301_MOVED_PERMANENTLY)
 
 
 @api_view(['PUT'])
@@ -63,4 +64,19 @@ def update_product(request,pk):
     else:
         return Response(status=status.HTTP_303_SEE_OTHER)
 
+
+@api_view(['DELETE'])
+@permission_classes([AllowAny])
+def delete_product(request,pk):
+    products = get_object_or_404(product,pk=pk) 
+
+    if not request.user.is_authenticated or (
+        products.user != request.user and not request.user.is_staff) :
+            return Response({'تحذير':'FUCK U'},
+                            status=status.HTTP_203_NON_AUTHORITATIVE_INFORMATION)
+
+    products.delete()
+    return Response({'details':'DELETEDDDDDD'},
+                    status=status.HTTP_202_ACCEPTED)
+    
 

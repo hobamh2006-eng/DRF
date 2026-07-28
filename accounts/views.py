@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password
 from rest_framework import status
 from .serializers import UserSerializer , SignUpSerializer
-from  rest_framework.permissions import IsAuthenticated , IsAdminUser
+from  rest_framework.permissions import IsAuthenticated , IsAdminUser , AllowAny
 # Create your views here.
 
 
@@ -39,5 +39,15 @@ def register(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def current_user(request):
-    user = SignUpSerializer(request.user)
+    user = UserSerializer(request.user)
     return Response(user.data)
+
+
+@api_view(['PUT'])
+@permission_classes([IsAdminUser])
+def update_user(request):
+    serializer = UserSerializer(user=request.user , data=request.data , partial=True)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
