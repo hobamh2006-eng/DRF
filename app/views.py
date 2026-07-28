@@ -55,7 +55,7 @@ def update_product(request,pk):
     
     serializer = ProuductSerializer(products , data=request.data)
     if serializer.is_valid():
-        serializer.save(user=request.user)
+        serializer.save()
         return Response(
         serializer.data,
         status=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE
