@@ -37,7 +37,7 @@ def register(request):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAdminUser])
 def current_user(request):
     user = UserSerializer(request.user)
     return Response(user.data)
@@ -46,7 +46,7 @@ def current_user(request):
 @api_view(['PUT'])
 @permission_classes([IsAdminUser])
 def update_user(request):
-    serializer = UserSerializer(user=request.user , data=request.data , partial=True)
+    serializer = UserSerializer(request.user , data=request.data , partial=True)
 
     if serializer.is_valid():
         serializer.save()
